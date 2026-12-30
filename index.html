@@ -178,6 +178,13 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
   #game.withmusic #dock #hostBar{grid-template-columns:1fr}
 }
 #musicPanel .row{margin-top:8px}
+#found{margin-top:8px;border:1px solid #d9a32b;border-radius:10px;padding:6px}
+#musicPanel .foundTop{margin:0;flex-wrap:nowrap}.foundTop b{flex:1;font-size:.88rem}.foundTop button{padding:0;width:34px;height:32px}
+#foundList{max-height:270px;overflow:auto}
+.song .plus{background:#d9a32b;border-color:#d9a32b;color:#1b1300;font-weight:800}.song .plus:disabled{background:#1f8a4c;border-color:#1f8a4c;color:#fff;opacity:1}
+.song .name span.two{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#keyBox{margin-top:12px}#keyBox summary{cursor:pointer;font-weight:700}#keyBox a{color:#ffd97a}#keyBox ol{padding-left:20px;line-height:1.45}#keyBox code{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#keyForm{flex-wrap:nowrap}#keyForm input{flex:1;min-width:0;padding:7px 10px}#keyForm button,#keyOff{padding:7px 10px;font-size:.85rem}
 #musicForm{flex-wrap:nowrap}#musicForm input{flex:1;min-width:0}
 #musicTitle{font-weight:700;margin-top:8px;overflow-wrap:anywhere}
 #musicNews{min-height:1.2em}
@@ -369,6 +376,7 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
     <strong>Música da mesa</strong> <span class="muted">(todos controlam)</span>
     <form class="row" id="musicForm"><input id="musicLink" maxlength="2000" autocomplete="off" placeholder="Link ou nome da música" aria-label="Link do YouTube ou nome para buscar"><button class="primary" id="musicAdd">Pôr</button></form>
     <div id="importBox" hidden></div>
+    <div id="found" hidden><div class="row foundTop"><b id="foundTitle" role="status"></b><button id="foundClose" aria-label="Fechar resultados">✕</button></div><div id="foundList"></div></div>
     <div id="musicTitle"></div>
     <div class="row music-ctl"><button data-music="prev" aria-label="Voltar para todos">⏮</button><button data-music="toggle"></button><button data-music="next" aria-label="Avançar para todos">⏭</button><button data-music="shuffle" title="Embaralhar" aria-label="Embaralhar o resto da fila">🔀</button><button data-music="repeat" title="Repetir a fila" aria-label="Repetir a fila">🔁</button><button data-music="clear" title="Limpar a fila" aria-label="Limpar a fila">🗑️</button></div>
     <div class="muted" id="musicNews" role="status"></div>
@@ -376,13 +384,25 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
     <label id="musicVolBox">Volume da música (só o seu) <input type="range" id="musicVol" min="0" max="100" step="5"></label>
     <div class="muted" id="musicVolNote" hidden>Neste aparelho, ajuste o volume pelos botões do celular.</div>
     <b id="songCount"></b><div id="songs"></div>
-    <div class="muted" id="songsEmpty">Cole um link de vídeo ou playlist do YouTube. Se digitar um nome, a busca do YouTube abre em outra aba.</div>
+    <div class="muted" id="songsEmpty">Cole um link de vídeo ou playlist do YouTube. Ou digite um nome para buscar.</div>
+    <details id="keyBox" hidden><summary></summary>
+      <p class="muted">A busca usa uma chave gratuita do Google. Ela fica só neste aparelho e serve para a mesa toda.</p>
+      <ol class="muted">
+        <li>Entre em <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> e crie um projeto.</li>
+        <li>Ative a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a>.</li>
+        <li>Em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a>, crie uma <b>chave de API</b>.</li>
+        <li>Nas restrições da chave, escolha <b>Sites</b> e ponha <code id="keySite"></code>. Em APIs, deixe só a do YouTube.</li>
+        <li>Cole a chave aqui.</li>
+      </ol>
+      <form class="row" id="keyForm"><input id="ytKey" type="password" autocomplete="off" placeholder="Chave de API" aria-label="Chave de API do YouTube"><button class="primary">Ativar</button></form>
+      <button id="keyOff" hidden>Apagar a chave deste aparelho</button>
+    </details>
     <div style="margin-top:12px"><b>Minhas listas</b> <span class="muted">(ficam neste aparelho)</span></div>
     <div id="savedLists"></div>
     <form class="row" id="saveForm"><input id="listName" maxlength="30" autocomplete="off" placeholder="Nome da lista" aria-label="Nome da lista"><button>Salvar a fila</button></form>
   </div>
   <div class="panel" id="reactPanel" hidden><div id="reactions"></div></div>
-  <div class="panel" id="logPanel" hidden><strong>Histórico</strong><div id="log"></div><br><strong>Regras desta mesa</strong><div id="rules"></div></div>
+  <div class="panel" id="logPanel" hidden><button id="vibeTest" hidden style="margin-bottom:8px">📳 Testar vibração</button><div class="muted" id="vibeNote"></div><strong>Histórico</strong><div id="log"></div><br><strong>Regras desta mesa</strong><div id="rules"></div></div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" async></script>
@@ -630,7 +650,7 @@ const store = {
   get(k){ try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v){ try { localStorage.setItem(k, v); } catch {} }
 };
-const VERSION = 3; // muda quando as regras mudam: todos precisam da mesma
+const VERSION = 4; // muda quando as regras mudam: todos precisam da mesma
 const PREFIX = "truco-amigos-v1-", MAX = 6, TURN_MS = 40000, AWAY_MS = 6000;
 let peer, isHost = false, isLocal = false, G = null, V = null, hostConn = null, room = "", kicked = false;
 const conns = new Map(); // cid -> conexão
@@ -845,6 +865,7 @@ function join(){
       else if (m.t === "react") showReaction(m.seat, m.r);
       else if (m.t === "sign") showSign(m.seat, m.s);
       else if (m.t === "music") gotMusic(m.m);
+      else if (m.t === "found") showFound(m);
     });
     c.on("close", () => { if (!kicked) home("A conexão com o anfitrião caiu. Toque em Entrar para voltar ao seu lugar."); });
   });
@@ -956,7 +977,8 @@ function paintUnread(){ $("chatBtn").textContent = unread ? `💬${unread > 9 ? 
 const sendChat = text => { if (cleanText(text)) isHost ? relayChat(0, text) : tell({t:"chat", text}); };
 $("chatForm").onsubmit = e => { e.preventDefault(); sendChat($("chatInput").value); $("chatInput").value = ""; };
 $("phrases").append(...PHRASES.map(text => { const b = el("button", "", text); b.type = "button"; b.onclick = () => { sendChat(text); $("chatPanel").hidden = true; }; return b; }));
-const phone = matchMedia("(pointer:coarse)").matches, buzz = p => { if (phone) navigator.vibrate?.(p); };
+const phone = matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 1;
+const buzz = p => phone && !!navigator.vibrate && navigator.vibrate(p); // iPhone não permite
 function showHurry(seat){ const p = V.players[seat]; if (!p) return; shout(`⏰ JOGA LOGO, ${p.name.toUpperCase()}!`, "", false); play(SOUNDS.hurry); if (seat === V.me) buzz([200,100,200]); }
 const hurried = from => whoActs().includes(from) ? [] : whoActs();
 function relayHurry(from){
@@ -1124,7 +1146,7 @@ function receive(view){
   }
   const mine = V.opt.play || V.opt.accept, key = `${V.turnId}`;
   $("game").classList.toggle("myturn", mine);
-  if (mine && key !== turnSeen) { turnSeen = key; play(SOUNDS.turn); if (!isLocal) buzz([200,100,200]); }
+  if (mine && key !== turnSeen) { turnSeen = key; play(SOUNDS.turn); buzz([600, 200, 600]); }
   checkChampion(); render(); connectVoice();
 }
 const myTeam = () => { const k = V.seats.indexOf(V.me); return k < 0 ? -1 : k % 2; };
@@ -1304,7 +1326,7 @@ function paintClock(){
   if (!V) return; let text = statusText, urgent = false;
   if (V.turnEnd && V.phase === "play") {
     const left = V.turnEnd - performance.now(), t = Math.max(0, Math.ceil(left / 1000)), mine = V.opt.play || V.opt.accept; text += ` · ⏱\u00a0${t}s`; urgent = t <= 10;
-    if (mine && t <= 5 && t > 0 && t !== lastTick) play(SOUNDS.tick); lastTick = t;
+    if (mine && t <= 5 && t > 0 && t !== lastTick) play(SOUNDS.tick); if (mine && t === 10 && t !== lastTick) buzz([300, 150, 300]); lastTick = t;
     document.querySelectorAll(".plate .bar").forEach(b => b.style.width = Math.max(0, Math.min(100, left / TURN_MS * 100)) + "%");
   }
   if ($("status").textContent !== text) $("status").textContent = text; $("status").classList.toggle("urgent", urgent);
@@ -1358,6 +1380,10 @@ $("accept").onclick = () => send({k:"accept"});
 $("run").onclick = () => send({k:"run"});
 $("throw").onclick = () => throwCard(false);
 $("hide").onclick = () => throwCard(true);
+$("vibeTest").hidden = !phone;
+$("vibeTest").onclick = () => $("vibeNote").textContent = buzz([600, 200, 600])
+  ? "Se não vibrou, ligue a vibração nas configurações do celular e desative o modo Não perturbe."
+  : "Este celular ou navegador não permite vibração (é o caso do iPhone). O aviso será pela tela e pelo som.";
 $("full").hidden = !document.documentElement.requestFullscreen; // iPhone não permite
 $("full").onclick = async () => { if (document.fullscreenElement) return document.exitFullscreen(); try { await document.documentElement.requestFullscreen(); } catch {} };
 $("start").onclick = $("again").onclick = () => { swap = null; if (startMatch(G)) sync(); };
@@ -1375,12 +1401,12 @@ $("copy").onclick = $("invite").onclick = () => {
 const MUSIC_MAX = 200;
 const emptyMusic = () => ({list: [], cur: 0, playing: false, pos: 0, at: Date.now(), next: 1, repeat: false, last: ""});
 let M = null;                 // no anfitrião: a fila de verdade
-let mv = {list: [], cur: 0, playing: false, pos: 0, repeat: false, last: "", got: 0}; // o que este aparelho vê
+let mv = {list: [], cur: 0, playing: false, pos: 0, repeat: false, last: "", search: false, got: 0}; // o que este aparelho vê
 let yt = null, ytReady = false, joined = false, loadedId = 0, started = false, localPause = false, lastSeek = 0, musicVol = Math.min(100, Math.max(0, Number(store.get("volume-musica") ?? 40)));
 const goodId = v => typeof v === "string" && /^[\w-]{11}$/.test(v);
 const nowPos = () => mv.pos + (mv.playing ? (performance.now() - mv.got) / 1000 : 0);
 
-function musicView(){ return {list: M.list, cur: M.cur, playing: M.playing, repeat: M.repeat, last: M.last, pos: M.pos + (M.playing ? (Date.now() - M.at) / 1000 : 0)}; }
+function musicView(){ return {list: M.list, cur: M.cur, playing: M.playing, repeat: M.repeat, last: M.last, search: !!ytKey(), pos: M.pos + (M.playing ? (Date.now() - M.at) / 1000 : 0)}; }
 function musicOut(){ const m = musicView(); cast({t:"music", m}); gotMusic(JSON.parse(JSON.stringify(m))); store.set("truco-musica", JSON.stringify(m)); }
 function musicStart(saved){ // ao abrir a mesa
   M = emptyMusic(); if (!saved) return gotMusic(musicView());
@@ -1395,6 +1421,12 @@ function musicDo(seat, m){
   const go = i => { M.cur = at(i) ? at(i).id : 0; M.pos = 0; M.at = Date.now(); M.playing = !!at(i); };
   const step = d => { // pula os que não tocam fora do YouTube
     let i = idx(); for (let n = 0; n < M.list.length; n++) { i += d; if (M.repeat) i = (i + M.list.length) % M.list.length; if (!at(i)) break; if (!at(i).bad) { go(i); return true; } } return false; };
+  if (m.k === "search") { // a chave nunca sai do anfitrião: o pedido vem, só o resultado volta
+    const k = seat + "busca"; if (Date.now() - (lastMusic.get(k) || 0) < 1000) return; lastMusic.set(k, Date.now());
+    const cid = p.cid, q = cleanText(m.q); if (!q) return;
+    searchYT(q).then(items => ({items}), e => ({err: e.message})).then(r => { const out = {t:"found", q, ...r}; if (cid === G.players[0].cid) return showFound(out); const c = conns.get(cid); if (c?.open) c.send(out); });
+    return;
+  }
   const quiet = ["ended","error","title"].includes(m.k);
   if (!quiet) { const k = seat + m.k; if (Date.now() - (lastMusic.get(k) || 0) < 350) return; lastMusic.set(k, Date.now()); }
   if (m.k === "add") {
@@ -1478,6 +1510,54 @@ function leaveMusic(){
   try { yt?.destroy(); } catch {} yt = null; if (!$("ytHere")) { const d = el("div"); d.id = "ytHere"; $("ytBox").prepend(d); } musicNote(""); paintMusic();
 }
 
+/* busca dentro do jogo */
+const ytKey = () => store.get("chave-youtube") || "", foundCache = new Map();
+async function askGoogle(path, params, key = ytKey()){
+  let r, j; try { r = await fetch(`https://www.googleapis.com/youtube/v3/${path}?` + new URLSearchParams(params), {headers: {"X-Goog-Api-Key": key}}); j = await r.json(); } catch { throw Error("Não consegui falar com o Google. Confira a internet."); }
+  if (r.ok) return j;
+  const why = JSON.stringify(j.error || {});
+  throw Error(/quota|rateLimit/i.test(why) ? "As buscas de hoje acabaram. Cole o link do vídeo; amanhã a busca volta."
+    : /referer|referrer/i.test(why) ? "A chave não aceita este site. Confira o endereço nas restrições da chave."
+    : /accessNotConfigured|SERVICE_DISABLED|SERVICE_BLOCKED/i.test(why) ? "Falta ativar a YouTube Data API v3 no projeto da chave, ou liberar essa API nas restrições dela."
+    : /API_KEY_INVALID|keyInvalid|API key not valid/i.test(why) ? "O Google não reconheceu essa chave. Copie de novo."
+    : `O Google recusou a busca (erro ${r.status}).`);
+}
+const plain = t => { const a = el("textarea"); a.innerHTML = String(t || ""); return cleanText(a.value); }; // o Google manda &amp; no lugar de &
+async function searchYT(q){
+  if (!ytKey()) throw Error("O anfitrião ainda não ativou a busca.");
+  const k = q.toLowerCase(); if (foundCache.has(k)) return foundCache.get(k); // repetir a busca não gasta a cota
+  const j = await askGoogle("search", {part: "snippet", type: "video", videoEmbeddable: "true", videoSyndicated: "true", maxResults: 15, regionCode: "BR", relevanceLanguage: "pt", q});
+  const l = (j.items || []).filter(x => goodId(x.id?.videoId)).map(x => ({v: x.id.videoId, title: plain(x.snippet?.title), by: plain(x.snippet?.channelTitle)}));
+  foundCache.set(k, l); return l;
+}
+let wanted = "", foundTimer = null;
+function findSongs(q){
+  wanted = q; $("found").hidden = false; $("foundTitle").textContent = `Buscando “${q}”…`; $("foundList").replaceChildren();
+  clearTimeout(foundTimer); foundTimer = setTimeout(() => { if (wanted === q) $("foundTitle").textContent = "A busca demorou demais. Tente de novo."; }, 12000);
+  music({k:"search", q});
+}
+function showFound(m){
+  if (m.q !== wanted) return; clearTimeout(foundTimer); wanted = "";
+  const l = Array.isArray(m.items) ? m.items.filter(x => goodId(x?.v)) : [];
+  $("foundTitle").textContent = m.err || (l.length ? `“${m.q}”` : `Nada encontrado para “${m.q}”`);
+  $("foundList").replaceChildren(...l.map(x => {
+    const r = el("div", "song"), img = el("img"), t = el("button", "name"), plus = el("button", "plus", "+"), title = String(x.title || "");
+    img.src = `https://i.ytimg.com/vi/${x.v}/default.jpg`; img.alt = ""; t.append(el("span", "two", title), el("small", "", String(x.by || "")));
+    plus.setAttribute("aria-label", "Pôr na fila: " + title); t.title = "Pôr na fila";
+    t.onclick = plus.onclick = () => { if (plus.disabled) return; plus.disabled = true; plus.textContent = "✓"; joinMusic(); music({k:"add", items: [{v: x.v, title}]}); };
+    r.append(img, t, plus); return r;
+  }));
+  $("foundList").scrollTop = 0;
+}
+$("foundClose").onclick = () => { wanted = ""; $("found").hidden = true; };
+$("keySite").textContent = location.protocol.startsWith("http") ? location.origin + "/*" : "o endereço do seu GitHub Pages";
+$("keyForm").onsubmit = async e => {
+  e.preventDefault(); const key = $("ytKey").value.trim(); if (!key) return; sayFor("Conferindo a chave…", 10000);
+  try { await askGoogle("videos", {part: "id", id: "jNQXAC9IVRw"}, key); store.set("chave-youtube", key); $("ytKey").value = ""; $("keyBox").open = false; musicOut(); sayFor("Busca ativada para a mesa toda!"); }
+  catch (x) { sayFor(x.message, 8000); }
+};
+$("keyOff").onclick = () => { store.set("chave-youtube", ""); foundCache.clear(); musicOut(); sayFor("Chave apagada deste aparelho."); };
+
 /* links e listas */
 function readLinks(text){
   const items = [], lists = [];
@@ -1505,7 +1585,8 @@ $("musicForm").onsubmit = async e => {
   const {items, lists} = readLinks(text);
   if (!items.length && !lists.length) {
     if (/^https?:/i.test(text)) return sayFor("Esse link não é de um vídeo do YouTube.");
-    window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(text), "_blank", "noopener"); return sayFor("Copie o link do vídeo no YouTube e cole aqui.", 6000);
+    if (mv.search) return findSongs(cleanText(text)); // sem a chave, a busca abre no próprio YouTube
+    window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(text), "_blank", "noopener"); return sayFor("Copie o link do vídeo no YouTube e cole aqui. Para buscar sem sair do jogo, o anfitrião ativa a busca no painel 🎵.", 8000);
   }
   $("musicLink").value = ""; $("musicAdd").disabled = true; joinMusic();
   try {
@@ -1538,6 +1619,7 @@ function paintMusic(){
   document.querySelectorAll("[data-music=toggle]").forEach(b => { b.textContent = mv.playing ? "⏸" : "▶"; b.setAttribute("aria-label", mv.playing ? "Pausar para todos" : "Tocar para todos"); });
   document.querySelectorAll("[data-music]").forEach(b => b.disabled = !mv.list.length && b.dataset.music !== "repeat");
   document.querySelectorAll("[data-music=repeat]").forEach(b => b.setAttribute("aria-pressed", mv.repeat));
+  $("keyBox").hidden = !isHost; $("keyOff").hidden = !mv.search; $("keyForm").hidden = !!mv.search; $("keyBox").firstElementChild.textContent = mv.search ? "🔎 Busca dentro do jogo: ativada" : "🔎 Ativar a busca dentro do jogo";
   const keep = $("songs").scrollTop;
   $("songs").replaceChildren(...mv.list.map((x, k) => {
     const r = el("div", "song" + (x.id === mv.cur ? " now" : k < i ? " past" : "") + (x.bad ? " bad" : "")), img = el("img"), t = el("button", "name"), act = (label, text, k) => { const b = el("button", "", text); b.title = label; b.setAttribute("aria-label", `${label}: ${songName(x)}`); b.onclick = () => music({k, id: x.id}); return b; };
