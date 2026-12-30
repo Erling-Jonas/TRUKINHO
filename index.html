@@ -34,7 +34,7 @@ label{display:block;margin:10px 0;font-size:.9rem;color:#b8c5d1}
 .theme1{--room:radial-gradient(ellipse at 50% 40%,#4a3524,#1c120c 60%,#0a0705),#0a0705;--floor:repeating-linear-gradient(45deg,#ffffff06 0 2px,transparent 2px 22px);--felt1:#23875a;--felt2:#0c4a2e;--rail:linear-gradient(#3a2416,#1d1009);--trim:#c99b45;--back:#8d2f36}
 .theme2{--room:radial-gradient(ellipse at 50% 40%,#2a1a52,#0d0a22 60%,#04040c),#04040c;--floor:repeating-linear-gradient(0deg,#00e5ff14 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,#ff2bd614 0 1px,transparent 1px 34px);--felt1:#1667b0;--felt2:#0a2a55;--rail:linear-gradient(#24242e,#08080d);--trim:#00e5ff;--back:#7a2ba8}
 
-#game{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;background:var(--floor),var(--room);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#game{--dh:min(312px,47dvh);position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;background:var(--floor),var(--room);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #game input{user-select:text;-webkit-user-select:text}
 #stage{flex:1;position:relative;overflow:hidden;min-height:0;min-width:0}
 #table{position:absolute;left:50%;top:50%;transform-origin:center}
@@ -129,9 +129,10 @@ label{display:block;margin:10px 0;font-size:.9rem;color:#b8c5d1}
 .portrait #ask{top:102px;max-width:590px;font-size:25px}
 #ask.eleven{background:#1d6a8a;top:322px}
 .portrait #ask.eleven{top:500px;max-width:310px}
+.square #ask.eleven{top:376px;max-width:400px}
 
 /* painel */
-#dock{background:#0b0e13e8;border-top:1px solid #ffffff22;padding:6px 8px;display:flex;flex-direction:column;gap:6px;height:min(312px,47dvh);flex:none}
+#dock{background:#0b0e13e8;border-top:1px solid #ffffff22;padding:6px 8px;display:flex;flex-direction:column;gap:6px;height:var(--dh);flex:none}
 #status{text-align:center;font-weight:700;font-size:.88rem;line-height:1.2;min-height:2.4em;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #status.urgent{color:#ff9a9a}
 #play{display:grid;grid-template-columns:1fr 1fr;gap:5px;border:2px solid transparent;border-radius:10px;padding:2px}
@@ -157,7 +158,40 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
 #menu button.on{background:#c0202b;border-color:#fff}
 #game.myturn::after{content:"";position:absolute;inset:0;border:5px solid #ffd34d;pointer-events:none;z-index:25;animation:turnflash .7s ease-in-out 3 both}
 @keyframes turnflash{0%,100%{opacity:0}50%{opacity:1}}
-.panel{position:absolute;z-index:20;right:8px;bottom:calc(min(312px,47dvh) + 8px);width:min(350px,calc(100% - 16px));max-height:calc(100% - min(312px,47dvh) - 16px);overflow:auto;background:#18212bf7;border:1px solid #ffffff33;border-radius:12px;padding:12px;box-shadow:0 10px 30px #000c}
+#music{position:absolute;z-index:19;width:204px;background:#11161c;border:2px solid var(--trim);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px #000c}
+#ytBox{height:200px;background:#000}#ytBox iframe{display:block;width:100%;height:100%;border:0}
+#musicBar{display:flex;align-items:center;gap:3px;padding:2px 3px}
+#musicBar span{flex:1}
+#musicBar button{padding:0;width:34px;height:28px;font-size:.95rem}
+#musicNote{font-size:.72rem;line-height:1.25;padding:3px 6px;background:#d9a32b;color:#1b1300;font-weight:700;text-align:center}
+@media (orientation:landscape) and (min-width:1000px) and (min-height:600px){#music{width:304px}}
+#acts{display:contents}
+/* em pé, o vídeo ocupa o canto do painel e os botões ficam ao lado; a mesa não é coberta */
+@media (orientation:portrait){
+  #game.withmusic{--dh:366px}
+  #game.withmusic:has(#signBox[hidden]){--dh:292px}
+  #game.withmusic #acts{display:flex;flex-direction:column;gap:6px;margin-left:206px;min-height:240px;flex:none}
+  #game.withmusic #dock #play button{height:44px;font-size:.78rem;padding:2px}
+  #game.withmusic #dock #play #raise{height:52px;font-size:1rem}
+  #game.withmusic #status{min-height:3.6em;font-size:.82rem}
+  #game.withmusic #hurry{font-size:.68rem;padding:5px 3px}
+  #game.withmusic #dock #hostBar{grid-template-columns:1fr}
+}
+#musicPanel .row{margin-top:8px}
+#musicForm{flex-wrap:nowrap}#musicForm input{flex:1;min-width:0}
+#musicTitle{font-weight:700;margin-top:8px;overflow-wrap:anywhere}
+#musicNews{min-height:1.2em}
+.music-ctl button{flex:1;padding:8px 0;font-size:1.05rem}
+#songs{max-height:240px;overflow:auto;margin-top:4px}
+.song{display:flex;gap:4px;align-items:center;padding:3px;border-radius:8px}
+.song.now{background:#d9a32b44}.song.past{opacity:.6}.song.bad .name span{text-decoration:line-through}
+.song img{width:48px;height:36px;object-fit:cover;border-radius:4px;background:#000;flex:none}
+.song button{padding:0;width:34px;height:36px;flex:none}
+.song .name{flex:1;min-width:0;width:auto;background:none;border:0;text-align:left;font-size:.8rem;line-height:1.2;padding:0 4px}
+.song .name span,.song .name small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.song .name small{color:#93a3b2}
+#savedLists .row{flex-wrap:nowrap}#savedLists span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.88rem}#savedLists button,#saveForm button{padding:7px 9px;font-size:.8rem}
+#saveForm{flex-wrap:nowrap}#saveForm input{flex:1;min-width:0;padding:7px 10px}
+.panel{position:absolute;z-index:20;right:8px;bottom:calc(var(--dh) + 8px);width:min(350px,calc(100% - 16px));max-height:calc(100% - var(--dh) - 16px);overflow:auto;background:#18212bf7;border:1px solid #ffffff33;border-radius:12px;padding:12px;box-shadow:0 10px 30px #000c}
 .panel.top{top:8px;bottom:auto}
 @media (orientation:landscape){
   #game{--dock:clamp(196px,24vw,270px);flex-direction:row}
@@ -289,6 +323,7 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
     </div>
   </div>
   <div id="dock">
+    <div id="acts">
     <div id="status" role="status"></div>
     <div id="hostBar" hidden><button class="primary" id="again">Revanche</button><button id="change">Mudar jogo</button></div>
     <div id="play">
@@ -297,12 +332,14 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
       <button class="primary" id="throw">Jogar carta</button><button id="hide" title="A partir da segunda vaza: joga a carta virada, sem valor">Jogar coberta</button>
     </div>
     <button id="hurry" hidden></button>
+    </div>
     <div id="signBox"><p id="signTitle"></p><div id="signs"></div></div>
     <div id="menu">
       <button data-panel="chatPanel" id="chatBtn" title="Chat de texto" aria-label="Chat de texto">💬</button>
       <button data-panel="reactPanel" title="Reações" aria-label="Reações">😀</button>
       <button data-panel="voicePanel" id="voiceBtn" title="Voz da sala" aria-label="Voz da sala">🎧</button>
       <button id="mic" class="net" hidden></button>
+      <button data-panel="musicPanel" id="musicBtn" title="Música da mesa" aria-label="Música da mesa">🎵</button>
       <button data-panel="logPanel" title="Regras e histórico" aria-label="Regras e histórico">📜</button>
       <button data-panel="playersPanel" id="playersBtn" title="Jogadores" aria-label="Jogadores">👥</button>
       <button id="mute"></button>
@@ -322,6 +359,27 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
     <div class="row" style="margin-top:8px"><button class="primary" id="voice"></button><button id="deaf"></button><button id="leave">📴 Sair da voz</button></div>
     <label id="volumeBox">Volume das vozes <input type="range" id="volume" min="0" max="100" step="5"></label>
     <div class="muted" id="volumeNote" hidden>Neste aparelho, ajuste o volume pelos botões do celular.</div>
+  </div>
+  <div id="music" hidden>
+    <div id="ytBox"><div id="ytHere"></div></div>
+    <div id="musicNote" hidden></div>
+    <div id="musicBar"><button data-music="prev" aria-label="Voltar para todos">⏮</button><button data-music="toggle"></button><button data-music="next" aria-label="Avançar para todos">⏭</button><span></span><button id="musicClose" aria-label="Sair da música neste aparelho" title="Sair da música (só para você)">✕</button></div>
+  </div>
+  <div class="panel top" id="musicPanel" hidden>
+    <strong>Música da mesa</strong> <span class="muted">(todos controlam)</span>
+    <form class="row" id="musicForm"><input id="musicLink" maxlength="2000" autocomplete="off" placeholder="Link ou nome da música" aria-label="Link do YouTube ou nome para buscar"><button class="primary" id="musicAdd">Pôr</button></form>
+    <div id="importBox" hidden></div>
+    <div id="musicTitle"></div>
+    <div class="row music-ctl"><button data-music="prev" aria-label="Voltar para todos">⏮</button><button data-music="toggle"></button><button data-music="next" aria-label="Avançar para todos">⏭</button><button data-music="shuffle" title="Embaralhar" aria-label="Embaralhar o resto da fila">🔀</button><button data-music="repeat" title="Repetir a fila" aria-label="Repetir a fila">🔁</button><button data-music="clear" title="Limpar a fila" aria-label="Limpar a fila">🗑️</button></div>
+    <div class="muted" id="musicNews" role="status"></div>
+    <div class="row"><button class="primary" id="musicJoin">🎧 Ouvir neste aparelho</button><button id="musicLeave">Parar de ouvir (só eu)</button></div>
+    <label id="musicVolBox">Volume da música (só o seu) <input type="range" id="musicVol" min="0" max="100" step="5"></label>
+    <div class="muted" id="musicVolNote" hidden>Neste aparelho, ajuste o volume pelos botões do celular.</div>
+    <b id="songCount"></b><div id="songs"></div>
+    <div class="muted" id="songsEmpty">Cole um link de vídeo ou playlist do YouTube. Se digitar um nome, a busca do YouTube abre em outra aba.</div>
+    <div style="margin-top:12px"><b>Minhas listas</b> <span class="muted">(ficam neste aparelho)</span></div>
+    <div id="savedLists"></div>
+    <form class="row" id="saveForm"><input id="listName" maxlength="30" autocomplete="off" placeholder="Nome da lista" aria-label="Nome da lista"><button>Salvar a fila</button></form>
   </div>
   <div class="panel" id="reactPanel" hidden><div id="reactions"></div></div>
   <div class="panel" id="logPanel" hidden><strong>Histórico</strong><div id="log"></div><br><strong>Regras desta mesa</strong><div id="rules"></div></div>
@@ -572,7 +630,7 @@ const store = {
   get(k){ try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v){ try { localStorage.setItem(k, v); } catch {} }
 };
-const VERSION = 2; // muda quando as regras mudam: todos precisam da mesma
+const VERSION = 3; // muda quando as regras mudam: todos precisam da mesma
 const PREFIX = "truco-amigos-v1-", MAX = 6, TURN_MS = 40000, AWAY_MS = 6000;
 let peer, isHost = false, isLocal = false, G = null, V = null, hostConn = null, room = "", kicked = false;
 const conns = new Map(); // cid -> conexão
@@ -603,7 +661,7 @@ let wake = null; // não deixa a tela do celular apagar durante o jogo
 async function keepAwake(){ try { if (!document.hidden && !$("game").hidden) wake = await navigator.wakeLock?.request("screen"); } catch {} }
 document.addEventListener("visibilitychange", () => { keepAwake(); if (V) paintClock(); });
 function enterTable(){ setTimeout(keepAwake); $("home").hidden = true; document.querySelector("main").hidden = true; $("game").hidden = false; document.querySelectorAll(".net").forEach(b => { if (isLocal) b.hidden = true; }); fitTable(); }
-function leaveTable(){ $("game").hidden = true; $("home").hidden = false; document.querySelector("main").hidden = false; V = null; }
+function leaveTable(){ $("game").hidden = true; $("home").hidden = false; document.querySelector("main").hidden = false; V = null; leaveMusic(); }
 function uniqueName(name){ let u = name, n = 2; while (G.players.some(p => p.name === u)) u = name.slice(0,14) + " " + n++; return u; }
 const freeAvatar = () => { const l = AVATARS.map((_,i) => i).filter(i => !G.players.some(p => p.av === i)); return l[randInt(l.length)]; };
 
@@ -613,7 +671,7 @@ function startLocal(){
   isHost = isLocal = true; G = newGame(myTheme);
   addPlayer(G, "0", name, myAvatar);
   while (G.players.length < (localCount + 1) * 2) addBot(G, freeAvatar());
-  say(""); enterTable(); sync();
+  say(""); enterTable(); musicStart(); sync();
 }
 function host(saved){
   const name = saved ? null : myName(); if (!saved && !name) return;
@@ -626,7 +684,7 @@ function host(saved){
   }
   say("Criando a mesa…"); $("create").disabled = $("resume").disabled = true;
   peer = new Peer(PREFIX + room);
-  peer.on("open", () => { if (isHost) return; isHost = true; say(""); enterTable(); sync(); });
+  peer.on("open", () => { if (isHost) return; isHost = true; say(""); enterTable(); musicStart(!!saved); sync(); });
   peer.on("error", e => {
     if (isHost) return sayFor("Aviso de conexão (" + e.type + "). Quem já está na mesa continua jogando.", 6000);
     say(e.type === "unavailable-id" ? "A mesa ainda está aberta em outra aba. Feche a outra aba, espere um minuto e tente de novo." : "Erro de conexão (" + e.type + "). Recarregue a página e tente de novo."); $("create").disabled = $("resume").disabled = false;
@@ -661,11 +719,12 @@ function host(saved){
             addPlayer(G, m.cid, uniqueName(name), av); note(G, name + " entrou na mesa");
           }
         }
-        cid = m.cid; conns.set(cid, c); sync();
+        cid = m.cid; conns.set(cid, c); sync(); c.send({t:"music", m: musicView()});
       } else if (!cid || seat() < 0) return;
       else if (m.t === "react") relayReaction(seat(), m.r);
       else if (m.t === "chat") relayChat(seat(), m.text);
       else if (m.t === "voice") setVoice(cid, m);
+      else if (m.t === "music") musicDo(seat(), m);
       else if (m.t === "hurry") relayHurry(seat());
       else if (m.t === "sign") relaySign(seat(), m.s);
       else if (m.t === "act") { if (m.turn === G.turnId && act(G, seat(), m)) return sync(); sendState(cid); }
@@ -785,6 +844,7 @@ function join(){
       else if (m.t === "hurry") showHurry(m.seat);
       else if (m.t === "react") showReaction(m.seat, m.r);
       else if (m.t === "sign") showSign(m.seat, m.s);
+      else if (m.t === "music") gotMusic(m.m);
     });
     c.on("close", () => { if (!kicked) home("A conexão com o anfitrião caiu. Toque em Entrar para voltar ao seu lugar."); });
   });
@@ -995,26 +1055,27 @@ $("signs").append(...[3,2,1,0,4,5].map(s => {
 }));
 
 /* ---------- mesa ---------- */
-let L = {portrait:false, W:1000, H:620, cx:500, cy:262, rx:415, ry:198, px:190, py:97, meY:532};
+let L = {mode:"wide", W:1000, H:620, cx:500, cy:262, rx:415, ry:198, px:190, py:97, meY:532};
 function fitTable(){
   const st = $("stage"), w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
-  const portrait = w / h < 1.12, was = L.portrait;
-  L = portrait ? {portrait, W:600, H:900, cx:300, cy:425, rx:224, ry:262, px:106, py:140, meY:806}
-               : {portrait, W:1000, H:620, cx:500, cy:262, rx:415, ry:198, px:190, py:97, meY:532};
+  const r = w / h, mode = r < .86 ? "tall" : r < 1.3 ? "square" : "wide", portrait = mode !== "wide", tall = mode === "tall", was = L.mode;
+  L = {tall: {W:600, H:900, cx:300, cy:425, rx:224, ry:262, px:106, py:140, meY:806},
+    square: {W:760, H:700, cx:380, cy:300, rx:305, ry:235, px:140, py:112, meY:612},
+    wide: {W:1000, H:620, cx:500, cy:262, rx:415, ry:198, px:190, py:97, meY:532}}[mode]; L.mode = mode;
   const t = $("table"), put = (id, o) => Object.assign($(id).style, {left:"", right:"", top:"", bottom:"", width:"", height:""}, o);
-  t.style.width = L.W + "px"; t.style.height = L.H + "px"; t.classList.toggle("portrait", portrait);
+  t.style.width = L.W + "px"; t.style.height = L.H + "px"; t.classList.toggle("portrait", portrait); t.classList.toggle("square", mode === "square");
   t.style.transform = `translate(-50%,-50%) scale(${Math.min(w / L.W, h / L.H, 1.7)})`;
-  put("felt", portrait ? {left:"44px", right:"44px", top:"118px", height:"626px"} : {left:"96px", right:"96px", top:"54px", height:"420px"});
+  put("felt", mode === "square" ? {left:"70px", right:"70px", top:"62px", height:"486px"} : tall ? {left:"44px", right:"44px", top:"118px", height:"626px"} : {left:"96px", right:"96px", top:"54px", height:"420px"});
   put("us", {left:"4px", top:"4px"}); put("them", {right:"4px", top:"4px"});
   put("worth", portrait ? {left:"4px", bottom:"8px", width:"142px"} : {left:"8px", bottom:"8px", width:"190px"});
   put("manInfo", portrait ? {right:"4px", bottom:"8px", width:"142px"} : {right:"8px", bottom:"8px", width:"190px"});
   put("vira", {left: L.cx + "px", top: L.cy + "px", width:"126px", height:"92px"});
-  if (was !== portrait && V) render();
+  if (was !== mode && V) render();
 }
 new ResizeObserver(fitTable).observe($("stage"));
-const base = () => Math.max(0, V.seats.indexOf(V.me)); // você sempre embaixo; a vez corre no sentido horário
+const base = () => Math.max(0, V.seats.indexOf(V.me)); // você sempre embaixo; a vez corre no sentido anti-horário
 const angle = i => 2 * Math.PI * (V.seats.indexOf(i) - base()) / V.seats.length;
-const around = (i, rx, ry) => { const a = angle(i); return {x: L.cx - rx * Math.sin(a), y: L.cy + ry * Math.cos(a)}; };
+const around = (i, rx, ry) => { const a = angle(i); return {x: L.cx + rx * Math.sin(a), y: L.cy + ry * Math.cos(a)}; };
 const seatPos = i => i === V.seats[base()] ? {x: L.cx, y: L.meY} : around(i, L.rx, L.ry);
 const at = (e, p) => { e.style.left = p.x + "px"; e.style.top = p.y + "px"; return e; };
 
@@ -1308,6 +1369,197 @@ $("copy").onclick = $("invite").onclick = () => {
   const text = location.protocol.startsWith("http") ? location.href.split("#")[0] + "#" + room : room;
   (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(() => sayFor("Convite copiado!"), () => sayFor("Copie: " + text, 10000));
 };
+
+/* ---------- música da mesa (YouTube) ----------
+   A fila mora no anfitrião; cada aparelho toca o próprio vídeo e se acerta pelo relógio dele. */
+const MUSIC_MAX = 200;
+const emptyMusic = () => ({list: [], cur: 0, playing: false, pos: 0, at: Date.now(), next: 1, repeat: false, last: ""});
+let M = null;                 // no anfitrião: a fila de verdade
+let mv = {list: [], cur: 0, playing: false, pos: 0, repeat: false, last: "", got: 0}; // o que este aparelho vê
+let yt = null, ytReady = false, joined = false, loadedId = 0, started = false, localPause = false, lastSeek = 0, musicVol = Math.min(100, Math.max(0, Number(store.get("volume-musica") ?? 40)));
+const goodId = v => typeof v === "string" && /^[\w-]{11}$/.test(v);
+const nowPos = () => mv.pos + (mv.playing ? (performance.now() - mv.got) / 1000 : 0);
+
+function musicView(){ return {list: M.list, cur: M.cur, playing: M.playing, repeat: M.repeat, last: M.last, pos: M.pos + (M.playing ? (Date.now() - M.at) / 1000 : 0)}; }
+function musicOut(){ const m = musicView(); cast({t:"music", m}); gotMusic(JSON.parse(JSON.stringify(m))); store.set("truco-musica", JSON.stringify(m)); }
+function musicStart(saved){ // ao abrir a mesa
+  M = emptyMusic(); if (!saved) return gotMusic(musicView());
+  try { const m = JSON.parse(store.get("truco-musica")); if (Array.isArray(m?.list)) { M.list = m.list; M.cur = m.cur; M.pos = m.pos || 0; M.repeat = !!m.repeat; M.next = Math.max(0, ...m.list.map(x => x.id)) + 1; } } catch {}
+  gotMusic(musicView());
+}
+const lastMusic = new Map();
+// qualquer pessoa da mesa pode mandar; o anfitrião confere e avisa todos
+function musicDo(seat, m){
+  const p = G.players[seat]; if (!p || !M) return;
+  const at = i => M.list[i], idx = () => M.list.findIndex(x => x.id === M.cur), find = () => M.list.findIndex(x => x.id === m.id);
+  const go = i => { M.cur = at(i) ? at(i).id : 0; M.pos = 0; M.at = Date.now(); M.playing = !!at(i); };
+  const step = d => { // pula os que não tocam fora do YouTube
+    let i = idx(); for (let n = 0; n < M.list.length; n++) { i += d; if (M.repeat) i = (i + M.list.length) % M.list.length; if (!at(i)) break; if (!at(i).bad) { go(i); return true; } } return false; };
+  const quiet = ["ended","error","title"].includes(m.k);
+  if (!quiet) { const k = seat + m.k; if (Date.now() - (lastMusic.get(k) || 0) < 350) return; lastMusic.set(k, Date.now()); }
+  if (m.k === "add") {
+    const l = (Array.isArray(m.items) ? m.items : []).filter(x => goodId(x?.v)).slice(0, Math.min(100, MUSIC_MAX - M.list.length));
+    if (!l.length) return; const idle = !M.playing && (idx() < 0 || (idx() === M.list.length - 1 && M.done)), start = M.list.length;
+    l.forEach(x => M.list.push({id: M.next++, v: x.v, title: cleanText(x.title).slice(0, 100), by: p.name}));
+    M.last = `${p.name} pôs ${l.length === 1 ? "uma música" : l.length + " músicas"} na fila`; if (idle) go(start);
+  }
+  else if (m.k === "toggle") { if (idx() < 0) { if (!M.list.length) return; go(0); } else if (M.done) go(idx()); else { M.pos = musicView().pos; M.at = Date.now(); M.playing = !M.playing; } M.last = `${p.name} ${M.playing ? "deu play" : "pausou"}`; }
+  else if (m.k === "next") { if (!step(1)) return; M.last = `${p.name} pulou a música`; }
+  else if (m.k === "prev") { if (musicView().pos > 5 && idx() >= 0) go(idx()); else if (!step(-1)) return; M.last = `${p.name} voltou a música`; }
+  else if (m.k === "play") { const i = find(); if (i < 0) return; go(i); M.last = `${p.name} escolheu a música`; }
+  else if (m.k === "soon") { const i = find(); if (i < 0 || m.id === M.cur) return; const [x] = M.list.splice(i, 1); M.list.splice(idx() + 1, 0, x); M.last = `${p.name} passou uma música para a frente`; }
+  else if (m.k === "remove") { const i = find(); if (i < 0) return; const was = m.id === M.cur, on = M.playing; M.list.splice(i, 1); if (was) { go(at(i) ? i : -1); M.playing = M.playing && on; } M.last = `${p.name} tirou uma música`; }
+  else if (m.k === "shuffle") { const i = idx(), rest = shuffle(M.list.splice(i + 1)); M.list.push(...rest); M.last = `${p.name} embaralhou a fila`; }
+  else if (m.k === "repeat") { M.repeat = !M.repeat; M.last = `${p.name} ${M.repeat ? "ligou" : "desligou"} o repetir`; }
+  else if (m.k === "clear") { M.list = []; go(-1); M.last = `${p.name} limpou a fila`; }
+  else if (m.k === "ended") { if (m.id !== M.cur || !M.playing || musicView().pos < 5) return; if (!step(1)) { M.playing = false; M.pos = 0; M.done = true; return musicOut(); } }
+  else if (m.k === "error") { const i = find(); if (i < 0 || at(i).bad) return; at(i).bad = true; if (m.id === M.cur && !step(1)) { M.playing = false; M.pos = 0; } M.last = `“${at(i).title || "Vídeo"}” não toca fora do YouTube`; }
+  else if (m.k === "title") { const i = find(), t = cleanText(m.title); if (i < 0 || !t || at(i).title) return; at(i).title = t; }
+  else return;
+  if (M.playing) M.done = false;
+  musicOut();
+}
+const music = m => { if (isHost) musicDo(0, m); else tell({t:"music", ...m}); };
+
+/* aparelho: aplica o que a mesa mandou */
+function gotMusic(m){
+  const fresh = m.last && m.last !== mv.last; mv = {...m, got: performance.now()};
+  if (mv.cur !== loadedId) localPause = false;
+  paintMusic(); follow(true);
+  if (fresh && !$("musicPanel").hidden) $("musicNews").textContent = m.last;
+}
+function follow(force){
+  if (!joined || !ytReady) return;
+  const x = mv.list.find(x => x.id === mv.cur);
+  if (!x) { if (loadedId) { loadedId = 0; yt.stopVideo(); } return; }
+  const pos = Math.max(0, nowPos());
+  if (loadedId !== x.id) { loadedId = x.id; started = false; lastSeek = performance.now(); yt[mv.playing ? "loadVideoById" : "cueVideoById"]({videoId: x.v, startSeconds: Math.floor(pos)}); return; }
+  const s = yt.getPlayerState();
+  if (!mv.playing) { if (s === 1 || s === 3) yt.pauseVideo(); return; }
+  if (localPause) return;
+  if (force && (s === 2 || s === 5)) yt.playVideo();
+  // passou de 3 s de diferença (anúncio, internet lenta): alcança a mesa
+  if (s === 1 && performance.now() - lastSeek > 8000 && Math.abs(yt.getCurrentTime() - pos) > 3) { lastSeek = performance.now(); yt.seekTo(pos, true); }
+}
+setInterval(() => follow(false), 3000);
+function loadYT(){
+  return loadYT.p ||= new Promise((ok, no) => {
+    if (window.YT?.Player) return ok(); window.onYouTubeIframeAPIReady = ok;
+    const s = el("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => { loadYT.p = null; s.remove(); no(); }; document.head.append(s);
+  });
+}
+const musicNote = t => { $("musicNote").textContent = t; $("musicNote").hidden = !t; };
+async function joinMusic(){
+  if (joined) return; joined = true; localPause = false; $("music").hidden = false; placeMusic(); paintMusic(); musicNote("Abrindo o YouTube…");
+  try { await loadYT(); } catch { leaveMusic(); return sayFor("Não consegui abrir o YouTube. Confira a internet ou o bloqueador de anúncios.", 6000); }
+  if (!joined || yt) return;
+  yt = new YT.Player("ytHere", {width: "100%", height: "100%", playerVars: {playsinline: 1, controls: 0, disablekb: 1, rel: 0, ...(location.protocol.startsWith("http") ? {origin: location.origin} : {})}, events: {
+    onReady: () => { if (!joined) return; ytReady = true; yt.setVolume(musicVol); musicNote(""); follow(true); },
+    onAutoplayBlocked: () => musicNote("Toque no vídeo para começar a ouvir"),
+    onStateChange: e => {
+      const x = mv.list.find(x => x.id === loadedId);
+      if (e.data === 1) {
+        musicNote(""); localPause = false;
+        const t = yt.getVideoData?.(); if (!t?.video_id || t.video_id === x?.v) started = true; if (x && !x.title && t?.title && t.video_id === x.v) music({k:"title", id: x.id, title: t.title});
+        follow(false);
+      } else if (e.data === 2 && mv.playing && !document.hidden) { localPause = true; musicNote("Pausado só para você. Toque no vídeo para voltar"); }
+      else if (e.data === 0 && x) music({k:"ended", id: x.id});
+    },
+    onError: e => {
+      if ([100, 101, 150].includes(e.data) && loadedId) { // espera um pouco: o aviso pode ser do vídeo anterior
+        const id = loadedId; setTimeout(() => { if (joined && loadedId === id && !started) music({k:"error", id}); }, 900); return;
+      }
+      musicNote(e.data === 153 ? "O YouTube só toca pelo link do GitHub, não pelo arquivo aberto no computador" : `O YouTube não conseguiu tocar (erro ${e.data})`);
+    }
+  }});
+}
+function leaveMusic(){
+  joined = ytReady = localPause = false; loadedId = 0; $("music").hidden = true; placeMusic();
+  try { yt?.destroy(); } catch {} yt = null; if (!$("ytHere")) { const d = el("div"); d.id = "ytHere"; $("ytBox").prepend(d); } musicNote(""); paintMusic();
+}
+
+/* links e listas */
+function readLinks(text){
+  const items = [], lists = [];
+  for (const w of text.split(/\s+/)) {
+    if (!/(^|\.|\/)(youtube\.com|youtu\.be|youtube-nocookie\.com)\//i.test(w)) continue;
+    let u; try { u = new URL(/^https?:/i.test(w) ? w : "https://" + w); } catch { continue; }
+    const v = /youtu\.be$/i.test(u.hostname) ? u.pathname.slice(1, 12) : u.searchParams.get("v") || (u.pathname.match(/^\/(?:shorts|live|embed|v)\/([\w-]{11})/) || [])[1];
+    if (goodId(v)) items.push({v}); else if (/^[\w-]{10,60}$/.test(u.searchParams.get("list") || "")) lists.push(u.searchParams.get("list"));
+  }
+  return {items, lists};
+}
+async function titleOf(x){ // nome do vídeo antes de tocar; se falhar, aparece quando tocar
+  try { const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + x.v), {signal: AbortSignal.timeout?.(3500)}); if (r.ok) return {...x, title: cleanText((await r.json()).title)}; } catch {}
+  return x;
+}
+async function openList(id){ // o próprio player do YouTube diz quais vídeos a playlist tem
+  await loadYT(); const box = $("importBox"); box.hidden = false; const d = el("div"); box.replaceChildren(d);
+  let p; try { return await new Promise((ok, no) => {
+    setTimeout(no, 12000); const look = () => { const l = p.getPlaylist?.(); if (l?.length) ok(l.filter(goodId)); };
+    p = new YT.Player(d, {width: 200, height: 200, playerVars: {playsinline: 1, listType: "playlist", list: id}, events: {onReady: () => { look(); p.cuePlaylist({listType: "playlist", list: id}); }, onStateChange: look, onError: no}});
+  }); } finally { try { p?.destroy(); } catch {} box.hidden = true; box.replaceChildren(); }
+}
+$("musicForm").onsubmit = async e => {
+  e.preventDefault(); const text = $("musicLink").value.trim(); if (!text) return;
+  const {items, lists} = readLinks(text);
+  if (!items.length && !lists.length) {
+    if (/^https?:/i.test(text)) return sayFor("Esse link não é de um vídeo do YouTube.");
+    window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(text), "_blank", "noopener"); return sayFor("Copie o link do vídeo no YouTube e cole aqui.", 6000);
+  }
+  $("musicLink").value = ""; $("musicAdd").disabled = true; joinMusic();
+  try {
+    for (const l of lists) { sayFor("Abrindo a playlist…", 12000); try { const ids = await openList(l); items.push(...ids.map(v => ({v}))); say(""); } catch { sayFor("Não consegui abrir essa playlist. Ela precisa ser pública ou não listada.", 6000); } }
+    if (items.length) music({k:"add", items: items.length <= 10 ? await Promise.all(items.map(titleOf)) : items.slice(0, 100)});
+  } finally { $("musicAdd").disabled = false; }
+};
+const savedLists = () => { try { const l = JSON.parse(store.get("musica-listas")); return Array.isArray(l) ? l : []; } catch { return []; } };
+function paintSaved(){
+  const l = savedLists();
+  $("savedLists").replaceChildren(...l.map((x, i) => {
+    const r = el("div", "row"), add = el("button", "", "Pôr na fila"), del = el("button", "", "✕"); del.setAttribute("aria-label", "Apagar lista " + x.name);
+    add.onclick = () => { joinMusic(); music({k:"add", items: x.items.slice(0, 100)}); };
+    del.onclick = () => { if (!confirm(`Apagar a lista “${x.name}”?`)) return; const n = savedLists(); n.splice(i, 1); store.set("musica-listas", JSON.stringify(n)); paintSaved(); };
+    r.append(el("span", "", `${x.name} (${x.items.length})`), add, del); return r;
+  }));
+}
+$("saveForm").onsubmit = e => {
+  e.preventDefault(); const name = cleanText($("listName").value).slice(0, 30); if (!name) return sayFor("Dê um nome para a lista."); if (!mv.list.length) return sayFor("A fila está vazia.");
+  const l = savedLists().filter(x => x.name !== name); l.push({name, items: mv.list.filter(x => !x.bad).map(({v, title}) => ({v, title}))}); store.set("musica-listas", JSON.stringify(l)); $("listName").value = ""; paintSaved(); sayFor("Lista salva neste aparelho.");
+};
+
+/* tela */
+const songName = x => x.title || "Vídeo do YouTube";
+function paintMusic(){
+  const i = mv.list.findIndex(x => x.id === mv.cur), x = mv.list[i];
+  $("musicBtn").classList.toggle("alert", mv.playing && !joined); $("musicBtn").classList.toggle("on", joined);
+  $("musicJoin").hidden = joined; $("musicLeave").hidden = !joined;
+  $("musicTitle").textContent = x ? songName(x) : "Nada tocando";
+  document.querySelectorAll("[data-music=toggle]").forEach(b => { b.textContent = mv.playing ? "⏸" : "▶"; b.setAttribute("aria-label", mv.playing ? "Pausar para todos" : "Tocar para todos"); });
+  document.querySelectorAll("[data-music]").forEach(b => b.disabled = !mv.list.length && b.dataset.music !== "repeat");
+  document.querySelectorAll("[data-music=repeat]").forEach(b => b.setAttribute("aria-pressed", mv.repeat));
+  const keep = $("songs").scrollTop;
+  $("songs").replaceChildren(...mv.list.map((x, k) => {
+    const r = el("div", "song" + (x.id === mv.cur ? " now" : k < i ? " past" : "") + (x.bad ? " bad" : "")), img = el("img"), t = el("button", "name"), act = (label, text, k) => { const b = el("button", "", text); b.title = label; b.setAttribute("aria-label", `${label}: ${songName(x)}`); b.onclick = () => music({k, id: x.id}); return b; };
+    img.src = `https://i.ytimg.com/vi/${x.v}/default.jpg`; img.alt = ""; img.loading = "lazy";
+    t.append(el("span", "", (x.id === mv.cur ? "🔊 " : "") + songName(x)), el("small", "", x.bad ? "não toca fora do YouTube" : x.by)); t.title = "Tocar agora"; t.onclick = () => { joinMusic(); music({k:"play", id: x.id}); };
+    const soon = act("Tocar a seguir", "⤴", "soon"); soon.disabled = x.id === mv.cur || k === i + 1; r.append(img, t, soon, act("Tirar da fila", "✕", "remove")); return r;
+  }));
+  $("songs").scrollTop = keep; $("songsEmpty").hidden = mv.list.length > 0; $("songCount").textContent = mv.list.length ? `Fila (${mv.list.length})` : "Fila";
+}
+document.querySelectorAll("[data-music]").forEach(b => b.onclick = () => { if (b.dataset.music === "clear" && !confirm("Limpar a fila de todos?")) return; if (["toggle","next","prev"].includes(b.dataset.music)) joinMusic(); music({k: b.dataset.music}); });
+$("musicJoin").onclick = joinMusic; $("musicLeave").onclick = $("musicClose").onclick = leaveMusic;
+$("musicVol").value = musicVol; $("musicVol").oninput = e => { musicVol = +e.target.value; store.set("volume-musica", musicVol); if (ytReady) yt.setVolume(musicVol); };
+$("musicVolBox").hidden = $("volumeBox").hidden; $("musicVolNote").hidden = !$("volumeBox").hidden; // iPhone só muda o volume pelos botões
+paintSaved(); paintMusic();
+// o vídeo tem lugar próprio: ao lado da mesa (deitado) ou dentro do painel (em pé); nunca por cima do jogo
+function placeMusic(){
+  const w = $("music"), st = $("stage"), on = !w.hidden, side = matchMedia("(orientation:landscape)").matches;
+  $("game").classList.toggle("withmusic", on); st.style.marginLeft = on && side ? w.offsetWidth + 10 + "px" : ""; if (!on) return;
+  w.style.left = "5px"; w.style.top = side ? Math.max(0, $("game").clientHeight - w.offsetHeight - 6) + "px" : $("dock").offsetTop + 6 + "px";
+}
+new ResizeObserver(placeMusic).observe($("game")); new ResizeObserver(placeMusic).observe($("dock")); new ResizeObserver(placeMusic).observe($("music"));
+
 $("create").onclick = () => host();
 $("local").onclick = startLocal;
 $("join").onclick = join;
