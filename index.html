@@ -184,6 +184,7 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
 .song .plus{background:#d9a32b;border-color:#d9a32b;color:#1b1300;font-weight:800}.song .plus:disabled{background:#1f8a4c;border-color:#1f8a4c;color:#fff;opacity:1}
 .song .name span.two{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #keyBox{margin-top:12px}#keyBox summary{cursor:pointer;font-weight:700}#keyBox a{color:#ffd97a}#keyBox ol{padding-left:20px;line-height:1.45}#keyBox code{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#keyError{margin-top:8px;padding:8px 10px;border:2px solid #ff7a6a;border-radius:10px;background:#3a1016;font-size:.88rem;line-height:1.35;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#keyError small{display:block;margin-top:6px;color:#ffc9c0}
 #keyForm{flex-wrap:nowrap}#keyForm input{flex:1;min-width:0;padding:7px 10px}#keyForm button,#keyOff{padding:7px 10px;font-size:.85rem}
 #musicForm{flex-wrap:nowrap}#musicForm input{flex:1;min-width:0}
 #musicTitle{font-weight:700;margin-top:8px;overflow-wrap:anywhere}
@@ -390,11 +391,12 @@ button.alert{background:#d9a32b!important;animation:pulse 1s infinite}
       <ol class="muted">
         <li>Entre em <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> e crie um projeto.</li>
         <li>Ative a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a>.</li>
-        <li>Em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a>, crie uma <b>chave de API</b>.</li>
+        <li>Em <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciais</a>, crie uma <b>chave de API</b>, no mesmo projeto e sem ligar a uma conta de serviço.</li>
         <li>Nas restrições da chave, escolha <b>Sites</b> e ponha <code id="keySite"></code>. Em APIs, deixe só a do YouTube.</li>
         <li>Cole a chave aqui.</li>
       </ol>
       <form class="row" id="keyForm"><input id="ytKey" type="password" autocomplete="off" placeholder="Chave de API" aria-label="Chave de API do YouTube"><button class="primary">Ativar</button></form>
+      <div id="keyError" role="alert" hidden></div>
       <button id="keyOff" hidden>Apagar a chave deste aparelho</button>
     </details>
     <div style="margin-top:12px"><b>Minhas listas</b> <span class="muted">(ficam neste aparelho)</span></div>
@@ -1513,16 +1515,29 @@ function leaveMusic(){
 /* busca dentro do jogo */
 const ytKey = () => store.get("chave-youtube") || "", foundCache = new Map();
 async function askGoogle(path, params, key = ytKey()){
-  let r, j; try { r = await fetch(`https://www.googleapis.com/youtube/v3/${path}?` + new URLSearchParams(params), {headers: {"X-Goog-Api-Key": key}}); j = await r.json(); } catch { throw Error("Não consegui falar com o Google. Confira a internet."); }
-  if (r.ok) return j;
-  const why = JSON.stringify(j.error || {});
-  throw Error(/quota|rateLimit/i.test(why) ? "As buscas de hoje acabaram. Cole o link do vídeo; amanhã a busca volta."
-    : /referer|referrer/i.test(why) ? "A chave não aceita este site. Confira o endereço nas restrições da chave."
-    : /accessNotConfigured|SERVICE_DISABLED|SERVICE_BLOCKED/i.test(why) ? "Falta ativar a YouTube Data API v3 no projeto da chave, ou liberar essa API nas restrições dela."
-    : /API_KEY_INVALID|keyInvalid|API key not valid/i.test(why) ? "O Google não reconheceu essa chave. Copie de novo."
-    : `O Google recusou a busca (erro ${r.status}).`);
+  const url = `https://www.googleapis.com/youtube/v3/${path}?`, go = async inUrl => {
+    const r = await fetch(url + new URLSearchParams(inUrl ? {...params, key} : params), inUrl ? {} : {headers: {"X-Goog-Api-Key": key}});
+    return {r, j: await r.json().catch(() => ({}))}; };
+  const known = [
+    [/quotaExceeded|dailyLimit|rateLimit|RESOURCE_EXHAUSTED/i, "As buscas de hoje acabaram. Cole o link do vídeo; amanhã a busca volta."],
+    [/REFERRER_BLOCKED|referr?er/i, `A chave não aceita este site. Em Restrições do aplicativo > Sites, ponha exatamente ${location.origin}/* e salve.`],
+    [/API_KEY_SERVICE_BLOCKED|requests to this api/i, "A chave está proibida de usar a API do YouTube. Em Restrições de API, marque YouTube Data API v3 e salve."],
+    [/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i, "A YouTube Data API v3 não está ativada no mesmo projeto em que a chave foi criada. Abra o passo 2, confira o projeto no topo da página e toque em Ativar."],
+    [/service.?account/i, "A chave foi criada ligada a uma conta de serviço, e o YouTube não aceita. Crie outra chave de API com essa opção desmarcada."],
+    [/IP_ADDRESS_BLOCKED|ANDROID_APP_BLOCKED|IOS_APP_BLOCKED|ip address/i, "A restrição da chave é do tipo errado (IP ou aplicativo). Troque para Sites."],
+    [/SUSPENDED/i, "O Google suspendeu esse projeto ou essa chave. Crie um projeto novo."],
+    [/API_KEY_INVALID|keyInvalid|API key not valid|expired/i, "O Google não reconheceu essa chave. Copie de novo, inteira."]
+  ];
+  let a; try {
+    a = await go(false); const odd = !a.r.ok && !known.some(k => k[0].test(JSON.stringify(a.j)));
+    if (odd) a = await go(true); // segundo jeito oficial de mandar a chave
+  } catch { throw Error("Não consegui falar com o Google. Confira a internet."); }
+  if (a.r.ok) return a.j;
+  const text = JSON.stringify(a.j), e = Error((known.find(k => k[0].test(text)) || [0, `O Google recusou a chave (erro ${a.r.status}).`])[1]);
+  const codes = [...new Set([...(a.j.error?.details || []), ...(a.j.error?.errors || [])].map(x => x.reason).filter(Boolean))].join(", ");
+  e.google = `${a.r.status} ${codes}: ${plain(a.j.error?.message, 400)}`.split(key).join("[chave]"); throw e;
 }
-const plain = t => { const a = el("textarea"); a.innerHTML = String(t || ""); return cleanText(a.value); }; // o Google manda &amp; no lugar de &
+const plain = (t, n = 100) => { const a = el("textarea"); a.innerHTML = String(t || ""); return a.value.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, n); }; // o Google manda &amp; no lugar de &
 async function searchYT(q){
   if (!ytKey()) throw Error("O anfitrião ainda não ativou a busca.");
   const k = q.toLowerCase(); if (foundCache.has(k)) return foundCache.get(k); // repetir a busca não gasta a cota
@@ -1552,9 +1567,9 @@ function showFound(m){
 $("foundClose").onclick = () => { wanted = ""; $("found").hidden = true; };
 $("keySite").textContent = location.protocol.startsWith("http") ? location.origin + "/*" : "o endereço do seu GitHub Pages";
 $("keyForm").onsubmit = async e => {
-  e.preventDefault(); const key = $("ytKey").value.trim(); if (!key) return; sayFor("Conferindo a chave…", 10000);
+  e.preventDefault(); const key = $("ytKey").value.trim(); if (!key) return; sayFor("Conferindo a chave…", 10000); $("keyError").hidden = true;
   try { await askGoogle("videos", {part: "id", id: "jNQXAC9IVRw"}, key); store.set("chave-youtube", key); $("ytKey").value = ""; $("keyBox").open = false; musicOut(); sayFor("Busca ativada para a mesa toda!"); }
-  catch (x) { sayFor(x.message, 8000); }
+  catch (x) { say(""); $("keyError").hidden = false; $("keyError").replaceChildren(el("b", "", x.message), ...(x.google ? [el("small", "", "Resposta do Google: " + x.google)] : [])); $("keyError").scrollIntoView({block: "nearest"}); }
 };
 $("keyOff").onclick = () => { store.set("chave-youtube", ""); foundCache.clear(); musicOut(); sayFor("Chave apagada deste aparelho."); };
 
